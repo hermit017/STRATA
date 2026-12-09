@@ -1,0 +1,2034 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>STRATA — Precision Android Strength, Nutrition & AI Telemetry</title>
+  <meta name="description" content="Open-source native Android fitness app built with Kotlin & Jetpack Compose. Strength telemetry, 185-food metabolic nutrition, Health Connect steps, and AI Buddy coaching on your own Firebase backend." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ============================================================
+       EXACT STRATA DESIGN TOKENS FROM Color.kt
+       ============================================================ */
+    :root,
+    [data-theme="light"] {
+      --primary: #0B8A76;
+      --on-primary: #FFFFFF;
+      --primary-container: #CFF7EE;
+      --on-primary-container: #043B32;
+
+      --secondary: #1D6CE0;
+      --on-secondary: #FFFFFF;
+      --secondary-container: #DCEBFF;
+      --on-secondary-container: #092A5E;
+
+      --tertiary: #D97706;
+      --on-tertiary: #FFFFFF;
+      --tertiary-container: #FEF3C7;
+      --on-tertiary-container: #522A00;
+
+      --bg: #F4F7F6;
+      --surface: #FFFFFF;
+      --surface-variant: #E7EEEC;
+      --surface-low: #F9FBFA;
+      --surface-container: #FFFFFF;
+      --surface-high: #EDF3F1;
+      --on-surface: #0E171D;
+      --on-surface-variant: #4C5D68;
+      --outline: #CBD6D3;
+      --outline-variant: #E1E9E7;
+
+      --macro-protein: #2563EB;
+      --macro-carbs: #D97706;
+      --macro-fat: #E11D48;
+      --compliance-good: #059669;
+      --error: #DC2626;
+      --error-bg: rgba(220, 38, 38, 0.08);
+
+      --header-bg: rgba(244, 247, 246, 0.86);
+      --shadow-sm: 0 1px 2px rgba(14, 23, 29, 0.04);
+      --shadow-md: 0 10px 30px rgba(14, 23, 29, 0.07);
+      --shadow-phone: 0 28px 65px rgba(14, 23, 29, 0.16);
+      --phone-bezel: #161F27;
+      --radial-shadow: 0 8px 24px rgba(11, 138, 118, 0.22);
+    }
+
+    [data-theme="dark"] {
+      --primary: #2DD4BF;
+      --on-primary: #032D27;
+      --primary-container: #0B4A41;
+      --on-primary-container: #AEFAF0;
+
+      --secondary: #60A5FA;
+      --on-secondary: #06254E;
+      --secondary-container: #13386E;
+      --on-secondary-container: #D7E8FF;
+
+      --tertiary: #FBBF24;
+      --on-tertiary: #3E2200;
+      --tertiary-container: #5C3A06;
+      --on-tertiary-container: #FEF0C7;
+
+      --bg: #0A0F14;
+      --surface: #111820;
+      --surface-variant: #1A2430;
+      --surface-low: #0E141B;
+      --surface-container: #141C25;
+      --surface-high: #1D2733;
+      --on-surface: #F1F5F9;
+      --on-surface-variant: #94A3B8;
+      --outline: #2B3847;
+      --outline-variant: #1E2A37;
+
+      --macro-protein: #60A5FA;
+      --macro-carbs: #FBBF24;
+      --macro-fat: #FB7185;
+      --compliance-good: #34D399;
+      --error: #F87171;
+      --error-bg: rgba(248, 113, 113, 0.12);
+
+      --header-bg: rgba(10, 15, 20, 0.84);
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25);
+      --shadow-md: 0 14px 36px rgba(0, 0, 0, 0.35);
+      --shadow-phone: 0 32px 72px rgba(0, 0, 0, 0.65);
+      --phone-bezel: #1E2A37;
+      --radial-shadow: 0 8px 26px rgba(45, 212, 191, 0.24);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html {
+      scroll-behavior: smooth;
+      background: var(--bg);
+      color: var(--on-surface);
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    body {
+      overflow-x: hidden;
+      background-image:
+        radial-gradient(ellipse 65% 40% at 15% -5%, color-mix(in srgb, var(--primary) 10%, transparent), transparent 65%),
+        radial-gradient(ellipse 55% 35% at 88% 8%, color-mix(in srgb, var(--secondary) 9%, transparent), transparent 60%);
+    }
+
+    a { color: inherit; text-decoration: none; }
+
+    h1, h2, h3, h4 {
+      font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+      letter-spacing: -0.025em;
+      line-height: 1.16;
+      color: var(--on-surface);
+    }
+
+    .mono {
+      font-family: 'JetBrains Mono', monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .num { font-variant-numeric: tabular-nums; }
+
+    .container {
+      width: 100%;
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* ============================================================
+       HEADER / NAVBAR
+       ============================================================ */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: var(--header-bg);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--outline-variant);
+    }
+
+    .nav-inner {
+      height: 68px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-weight: 800;
+      font-size: 1.15rem;
+      letter-spacing: 0.06em;
+    }
+
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid var(--outline);
+      background: var(--primary-container);
+      object-fit: cover;
+    }
+
+    nav {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+    }
+
+    nav a {
+      font-size: 0.88rem;
+      font-weight: 500;
+      color: var(--on-surface-variant);
+      transition: color 0.18s ease;
+    }
+
+    nav a:hover { color: var(--primary); }
+
+    .nav-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* Segmented EN/ES/CA switcher matching STRATA's segmented tabs */
+    .lang-switch {
+      display: inline-flex;
+      background: var(--surface);
+      border: 1px solid var(--outline);
+      border-radius: 10px;
+      padding: 2px;
+    }
+
+    .lang-btn {
+      border: none;
+      background: transparent;
+      color: var(--on-surface-variant);
+      font-size: 0.74rem;
+      font-weight: 600;
+      padding: 5px 8px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      font-family: 'Inter', sans-serif;
+    }
+
+    .lang-btn.active {
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+
+    .icon-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      border: 1px solid var(--outline);
+      background: var(--surface);
+      color: var(--on-surface);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: border-color 0.18s ease, background 0.18s ease;
+    }
+
+    .icon-btn:hover {
+      border-color: var(--primary);
+      background: var(--surface-high);
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      padding: 11px 20px;
+      border-radius: 12px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: all 0.18s ease;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: var(--on-primary);
+      box-shadow: 0 4px 14px color-mix(in srgb, var(--primary) 28%, transparent);
+    }
+
+    .btn-primary:hover {
+      filter: brightness(1.06);
+      transform: translateY(-1px);
+    }
+
+    .btn-outline {
+      background: var(--surface);
+      color: var(--on-surface);
+      border-color: var(--outline);
+    }
+
+    .btn-outline:hover {
+      border-color: var(--primary);
+      background: var(--surface-high);
+    }
+
+    .btn-sm { padding: 8px 14px; font-size: 0.82rem; border-radius: 10px; }
+
+    /* ============================================================
+       HERO SECTION
+       ============================================================ */
+    .hero {
+      padding: 64px 0 84px;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.12fr 0.88fr;
+      gap: 48px;
+      align-items: center;
+    }
+
+    .strata-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 12px;
+      border-radius: 8px;
+      background: var(--surface);
+      border: 1px solid var(--primary);
+      color: var(--primary);
+      font-size: 0.74rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      margin-bottom: 20px;
+    }
+
+    .strata-pill .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--primary);
+    }
+
+    .hero h1 {
+      font-size: clamp(2.45rem, 4.7vw, 3.8rem);
+      font-weight: 800;
+      margin-bottom: 18px;
+    }
+
+    .hero h1 span {
+      color: var(--primary);
+    }
+
+    .hero-sub {
+      font-size: 1.07rem;
+      color: var(--on-surface-variant);
+      max-width: 550px;
+      margin-bottom: 28px;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 30px;
+    }
+
+    /* Quick Telemetry Strip styled like STRATA KPI cards */
+    .hero-kpi-strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+
+    .kpi-tile {
+      background: var(--surface);
+      border: 1px solid var(--outline-variant);
+      border-top: 2px solid var(--primary);
+      border-radius: 12px;
+      padding: 12px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .kpi-tile.cobalt { border-top-color: var(--secondary); }
+    .kpi-tile.amber { border-top-color: var(--tertiary); }
+    .kpi-tile.emerald { border-top-color: var(--compliance-good); }
+
+    .kpi-tile strong {
+      display: block;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 1.15rem;
+      font-weight: 700;
+    }
+
+    .kpi-tile span {
+      font-size: 0.73rem;
+      color: var(--on-surface-variant);
+    }
+
+    /* ============================================================
+       INTERACTIVE PHONE SHOWCASE + RADIAL DISK NAVIGATOR
+       ============================================================ */
+    .phone-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      position: relative;
+    }
+
+    .phone-frame {
+      width: 312px;
+      height: 642px;
+      border-radius: 38px;
+      background: var(--bg);
+      border: 7px solid var(--phone-bezel);
+      box-shadow: var(--shadow-phone);
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .phone-viewport {
+      flex: 1;
+      position: relative;
+      overflow: hidden;
+      background: #F4F7F6;
+    }
+
+    .phone-slide {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+      overflow-y: auto;
+      scrollbar-width: none;
+    }
+    .phone-slide::-webkit-scrollbar { display: none; }
+
+    .phone-slide.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .real-shot {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: top center;
+      display: block;
+      cursor: zoom-in;
+    }
+
+    /* Faithful HTML Fallback UI (shown automatically if screenshots/*.png aren't loaded yet) */
+    .fallback-ui {
+      display: none;
+      padding: 14px 13px 76px;
+      background: #F4F7F6;
+      color: #0E171D;
+      min-height: 100%;
+      font-size: 0.74rem;
+    }
+
+    .phone-slide.use-fallback .real-shot { display: none; }
+    .phone-slide.use-fallback .fallback-ui { display: block; }
+
+    .f-card {
+      background: #FFFFFF;
+      border: 1px solid #E1E9E7;
+      border-radius: 12px;
+      padding: 10px 11px;
+      margin-bottom: 9px;
+    }
+
+    .f-card.top-cobalt { border-top: 2.5px solid #1D6CE0; }
+    .f-card.top-emerald { border-top: 2.5px solid #0B8A76; }
+
+    .f-tag {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 5px;
+      font-size: 0.63rem;
+      font-weight: 600;
+      border: 1px solid #0B8A76;
+      color: #0B8A76;
+      background: #FFFFFF;
+    }
+
+    .f-tag-amber { border-color: #D97706; color: #D97706; }
+    .f-tag-red { border-color: #DC2626; color: #DC2626; }
+
+    .f-bar {
+      height: 5px;
+      border-radius: 99px;
+      background: #E7EEEC;
+      overflow: hidden;
+      margin-top: 4px;
+    }
+    .f-bar > div { height: 100%; border-radius: 99px; }
+
+    /* STRATA Radial Disk Switcher below Phone */
+    .radial-control-bar {
+      margin-top: 18px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .radial-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .radial-disk-btn {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: var(--surface);
+      border: 2px solid var(--outline);
+      color: var(--on-surface-variant);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .radial-disk-btn:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+      transform: translateY(-2px);
+    }
+
+    .radial-disk-btn.active {
+      width: 56px;
+      height: 56px;
+      background: var(--primary-container);
+      border: 2.5px solid var(--primary);
+      color: var(--on-primary-container);
+      box-shadow: var(--radial-shadow);
+      transform: translateY(-3px);
+    }
+
+    .radial-pill-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 4px 13px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--outline);
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--on-surface);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .radial-pill-label .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--primary);
+    }
+
+    /* ============================================================
+       SECTIONS & CARDS
+       ============================================================ */
+    section { padding: 80px 0; }
+
+    .section-head {
+      max-width: 680px;
+      margin-bottom: 42px;
+    }
+
+    .section-kicker {
+      display: inline-block;
+      font-size: 0.74rem;
+      font-weight: 700;
+      letter-spacing: 0.11em;
+      text-transform: uppercase;
+      color: var(--primary);
+      margin-bottom: 10px;
+    }
+
+    .section-head h2 {
+      font-size: clamp(1.85rem, 3.2vw, 2.55rem);
+      font-weight: 800;
+      margin-bottom: 12px;
+    }
+
+    .section-head p {
+      color: var(--on-surface-variant);
+      font-size: 1rem;
+    }
+
+    /* Screenshot Gallery Strip */
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 18px;
+    }
+
+    .shot-card {
+      background: var(--surface);
+      border: 1px solid var(--outline-variant);
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .shot-card:hover {
+      transform: translateY(-4px);
+      border-color: var(--primary);
+      box-shadow: var(--shadow-md);
+    }
+
+    .shot-thumb-wrap {
+      aspect-ratio: 9 / 16;
+      background: var(--surface-variant);
+      overflow: hidden;
+      position: relative;
+      cursor: zoom-in;
+      border-bottom: 1px solid var(--outline-variant);
+    }
+
+    .shot-thumb-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: top center;
+      display: block;
+    }
+
+    .shot-placeholder {
+      display: none;
+      height: 100%;
+      padding: 20px;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      gap: 10px;
+      color: var(--on-surface-variant);
+      font-size: 0.8rem;
+      background: var(--surface-high);
+    }
+
+    .shot-thumb-wrap.missing img { display: none; }
+    .shot-thumb-wrap.missing .shot-placeholder { display: flex; }
+
+    .shot-meta {
+      padding: 15px 16px;
+    }
+
+    .shot-meta h3 {
+      font-size: 0.98rem;
+      margin-bottom: 4px;
+    }
+
+    .shot-meta p {
+      font-size: 0.82rem;
+      color: var(--on-surface-variant);
+    }
+
+    /* Feature Bento Grid (STRATA top-bar card aesthetic) */
+    .bento-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+    }
+
+    .feature-card {
+      background: var(--surface);
+      border: 1px solid var(--outline-variant);
+      border-top: 3px solid var(--primary);
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .feature-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+    }
+
+    .feature-card.accent-cobalt { border-top-color: var(--secondary); }
+    .feature-card.accent-amber { border-top-color: var(--tertiary); }
+    .feature-card.span-2 { grid-column: span 2; }
+
+    .feature-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      width: fit-content;
+      padding: 4px 10px;
+      border-radius: 7px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+
+    .feature-card.accent-cobalt .feature-badge {
+      background: var(--secondary-container);
+      color: var(--on-secondary-container);
+    }
+
+    .feature-card.accent-amber .feature-badge {
+      background: var(--tertiary-container);
+      color: var(--on-tertiary-container);
+    }
+
+    .feature-card h3 { font-size: 1.18rem; }
+    .feature-card p { font-size: 0.9rem; color: var(--on-surface-variant); }
+
+    .macro-bar-demo {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      padding-top: 6px;
+    }
+
+    .macro-item {
+      font-size: 0.75rem;
+    }
+
+    .macro-item .track {
+      height: 5px;
+      border-radius: 99px;
+      background: var(--surface-variant);
+      margin-top: 5px;
+      overflow: hidden;
+    }
+
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-top: auto;
+      padding-top: 6px;
+    }
+
+    .chip {
+      font-size: 0.72rem;
+      font-weight: 500;
+      padding: 3px 9px;
+      border-radius: 6px;
+      background: var(--surface-low);
+      border: 1px solid var(--outline-variant);
+      color: var(--on-surface-variant);
+    }
+
+    /* ============================================================
+       TRANSPARENCY SECTION: INCLUDED VS NOT INCLUDED (BYO)
+       ============================================================ */
+    .band-surface {
+      background: var(--surface-low);
+      border-top: 1px solid var(--outline-variant);
+      border-bottom: 1px solid var(--outline-variant);
+    }
+
+    .compare-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 22px;
+    }
+
+    .compare-card {
+      background: var(--surface);
+      border: 1px solid var(--outline);
+      border-radius: 18px;
+      padding: 28px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .compare-card.yes-card { border-top: 4px solid var(--compliance-good); }
+    .compare-card.no-card { border-top: 4px solid var(--tertiary); }
+
+    .compare-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+
+    .compare-top h3 { font-size: 1.3rem; }
+
+    .status-pill {
+      padding: 4px 10px;
+      border-radius: 7px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+    }
+
+    .pill-yes {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+
+    .pill-byo {
+      background: var(--tertiary-container);
+      color: var(--on-tertiary-container);
+    }
+
+    .compare-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .compare-list li {
+      display: flex;
+      gap: 13px;
+      align-items: flex-start;
+    }
+
+    .mark {
+      flex-shrink: 0;
+      width: 24px;
+      height: 24px;
+      border-radius: 7px;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 0.8rem;
+      margin-top: 2px;
+    }
+
+    .mark.yes {
+      background: var(--primary-container);
+      color: var(--primary);
+    }
+
+    .mark.no {
+      background: var(--tertiary-container);
+      color: var(--tertiary);
+    }
+
+    .compare-list strong {
+      display: block;
+      font-size: 0.94rem;
+      margin-bottom: 2px;
+    }
+
+    .compare-list span {
+      font-size: 0.86rem;
+      color: var(--on-surface-variant);
+    }
+
+    code {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.84em;
+      padding: 1px 6px;
+      border-radius: 5px;
+      background: var(--surface-variant);
+      color: var(--on-surface);
+    }
+
+    .privacy-callout {
+      margin-top: 22px;
+      padding: 18px 22px;
+      border-radius: 14px;
+      background: var(--secondary-container);
+      color: var(--on-secondary-container);
+      border: 1px solid color-mix(in srgb, var(--secondary) 30%, transparent);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      flex-wrap: wrap;
+      font-size: 0.9rem;
+    }
+
+    /* ============================================================
+       WIDGETS + SETUP
+       ============================================================ */
+    .widgets-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+
+    .widget-card {
+      background: var(--surface);
+      border: 1px solid var(--outline-variant);
+      border-radius: 14px;
+      padding: 20px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .widget-card h4 {
+      font-size: 1rem;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .widget-num {
+      font-size: 0.72rem;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: var(--surface-high);
+      color: var(--primary);
+      border: 1px solid var(--outline-variant);
+    }
+
+    .widget-card p {
+      font-size: 0.86rem;
+      color: var(--on-surface-variant);
+    }
+
+    .setup-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 28px;
+      align-items: start;
+    }
+
+    .step-card {
+      display: flex;
+      gap: 14px;
+      padding: 18px;
+      background: var(--surface);
+      border: 1px solid var(--outline-variant);
+      border-radius: 14px;
+      margin-bottom: 14px;
+    }
+
+    .step-badge {
+      flex-shrink: 0;
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      border: 1.5px solid var(--primary);
+      color: var(--primary);
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      font-size: 0.82rem;
+    }
+
+    .step-card h4 { font-size: 0.98rem; margin-bottom: 3px; }
+    .step-card p { font-size: 0.86rem; color: var(--on-surface-variant); }
+
+    .terminal {
+      background: #0A0F14;
+      color: #F1F5F9;
+      border: 1px solid #2B3847;
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: var(--shadow-md);
+    }
+
+    .terminal-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 11px 16px;
+      background: #111820;
+      border-bottom: 1px solid #1E2A37;
+      font-size: 0.76rem;
+      color: #94A3B8;
+    }
+
+    .copy-btn {
+      background: #1A2430;
+      color: #2DD4BF;
+      border: 1px solid #2B3847;
+      padding: 4px 10px;
+      border-radius: 7px;
+      font-size: 0.74rem;
+      cursor: pointer;
+    }
+
+    .terminal-body {
+      padding: 20px;
+      font-size: 0.82rem;
+      line-height: 1.85;
+      overflow-x: auto;
+    }
+
+    .t-dim { color: #64748B; }
+    .t-em { color: #2DD4BF; }
+    .t-am { color: #FBBF24; }
+
+    .stack-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 16px;
+    }
+
+    /* Final CTA */
+    .cta-box {
+      background: var(--surface);
+      border: 1px solid var(--outline);
+      border-top: 4px solid var(--primary);
+      border-radius: 22px;
+      padding: 52px 32px;
+      text-align: center;
+      box-shadow: var(--shadow-md);
+    }
+
+    .cta-box h2 {
+      font-size: clamp(1.8rem, 3.3vw, 2.6rem);
+      margin-bottom: 12px;
+    }
+
+    .cta-box p {
+      color: var(--on-surface-variant);
+      max-width: 560px;
+      margin: 0 auto 26px;
+    }
+
+    /* Footer */
+    footer {
+      border-top: 1px solid var(--outline-variant);
+      padding: 32px 0;
+      color: var(--on-surface-variant);
+      font-size: 0.85rem;
+    }
+
+    .footer-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+
+    .footer-links { display: flex; gap: 20px; }
+    .footer-links a:hover { color: var(--primary); }
+
+    /* Lightbox Modal for Screenshots */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(10, 15, 20, 0.88);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .lightbox.open { display: flex; }
+
+    .lightbox img {
+      max-height: 90vh;
+      max-width: 92vw;
+      border-radius: 20px;
+      border: 2px solid rgba(255, 255, 255, 0.16);
+      box-shadow: 0 30px 80px rgba(0, 0, 0, 0.7);
+    }
+
+    .lightbox-close {
+      position: absolute;
+      top: 20px;
+      right: 24px;
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      background: rgba(17, 24, 32, 0.8);
+      color: #FFFFFF;
+      font-size: 1.2rem;
+      cursor: pointer;
+    }
+
+    /* Responsive */
+    @media (max-width: 980px) {
+      .hero-grid,
+      .compare-grid,
+      .setup-grid { grid-template-columns: 1fr; }
+      .gallery-grid { grid-template-columns: repeat(2, 1fr); }
+      .bento-grid,
+      .widgets-grid { grid-template-columns: 1fr 1fr; }
+      .feature-card.span-2 { grid-column: span 2; }
+      nav { display: none; }
+    }
+
+    @media (max-width: 620px) {
+      .hero-kpi-strip { grid-template-columns: repeat(2, 1fr); }
+      .gallery-grid,
+      .bento-grid,
+      .widgets-grid { grid-template-columns: 1fr; }
+      .feature-card.span-2 { grid-column: span 1; }
+      .hide-mobile { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header>
+    <div class="container nav-inner">
+      <a href="#" class="brand">
+        <img
+          class="brand-icon"
+          src="https://raw.githubusercontent.com/hermit017/STRATA/main/app/src/main/res/mipmap-xxxhdpi/ic_launcher_round.png"
+          alt="STRATA App Icon"
+          onerror="this.style.display='none'"
+        />
+        <span>STRATA</span>
+      </a>
+
+      <nav aria-label="Main navigation">
+        <a href="#screens" data-i18n="nav_screens">App Tour</a>
+        <a href="#features" data-i18n="nav_features">Features</a>
+        <a href="#transparency" data-i18n="nav_byo">Included vs. BYO</a>
+        <a href="#widgets" data-i18n="nav_widgets">Widgets</a>
+        <a href="#setup" data-i18n="nav_setup">Setup</a>
+      </nav>
+
+      <div class="nav-controls">
+        <div class="lang-switch" role="group" aria-label="Language">
+          <button class="lang-btn active" data-lang="en">EN</button>
+          <button class="lang-btn" data-lang="es">ES</button>
+          <button class="lang-btn" data-lang="ca">CA</button>
+        </div>
+
+        <button class="icon-btn" id="theme-toggle" type="button" title="Switch Light / Dark Theme" aria-label="Toggle Light and Dark Theme">
+          <span id="theme-icon">🌙</span>
+        </button>
+
+        <a
+          href="https://github.com/hermit017/STRATA"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="btn btn-primary btn-sm hide-mobile"
+        >
+          <svg width="15" height="15" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+            <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/>
+          </svg>
+          GitHub
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero Section -->
+    <section class="hero">
+      <div class="container hero-grid">
+        <div>
+          <div class="strata-pill mono">
+            <span class="dot"></span>
+            <span data-i18n="hero_badge">OPEN SOURCE • NATIVE ANDROID (KOTLIN + COMPOSE)</span>
+          </div>
+
+          <h1 data-i18n="hero_title">Track what matters. <span>Own every layer.</span></h1>
+
+          <p class="hero-sub" data-i18n="hero_sub">
+            STRATA unifies precision strength logging, Mifflin-St Jeor metabolic nutrition, live Health Connect step syncing, and data-grounded AI coaching in one fast native Android app—backed by <strong>your own</strong> Firebase project.
+          </p>
+
+          <div class="hero-actions">
+            <a
+              href="https://github.com/hermit017/STRATA"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn btn-primary"
+            >
+              <svg width="17" height="17" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+                <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/>
+              </svg>
+              <span data-i18n="cta_github">View on GitHub</span>
+            </a>
+
+            <a href="#transparency" class="btn btn-outline" data-i18n="cta_byo">
+              What’s Included vs. Not
+            </a>
+          </div>
+
+          <div class="hero-kpi-strip">
+            <div class="kpi-tile emerald">
+              <strong class="num">0 €</strong>
+              <span data-i18n="kpi_sub">No subscriptions</span>
+            </div>
+            <div class="kpi-tile cobalt">
+              <strong class="num">185</strong>
+              <span data-i18n="kpi_foods">Built-in foods</span>
+            </div>
+            <div class="kpi-tile amber">
+              <strong class="num">6</strong>
+              <span data-i18n="kpi_widgets">Home widgets</span>
+            </div>
+            <div class="kpi-tile">
+              <strong>EN·ES·CA</strong>
+              <span data-i18n="kpi_lang">Instant switch</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Interactive Android Device Preview -->
+        <div class="phone-stage">
+          <div class="phone-frame" role="region" aria-label="Interactive STRATA screens">
+            <div class="phone-viewport">
+              <!-- Slide 1: Dashboard -->
+              <div class="phone-slide active" id="slide-dashboard">
+                <img
+                  class="real-shot zoomable"
+                  src="screenshots/dashboard.png"
+                  alt="STRATA Command Dashboard screenshot"
+                  onerror="this.parentElement.classList.add('use-fallback')"
+                />
+                <div class="fallback-ui">
+                  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+                    <div>
+                      <div style="font-weight:800; font-size:0.95rem; letter-spacing:0.04em;">STRATA</div>
+                      <div style="font-size:0.65rem; color:#4C5D68;">Maintain · 2912 kcal/day</div>
+                    </div>
+                    <span class="f-tag">🔥 4D STREAK</span>
+                  </div>
+                  <div class="f-card" style="display:flex; justify-content:space-between; align-items:center;">
+                    <span>‹</span>
+                    <strong>Wed, Dec 9 <span class="f-tag" style="margin-left:4px;">TODAY</span></strong>
+                    <span>›</span>
+                  </div>
+                  <div class="f-card">
+                    <div style="display:flex; justify-content:space-between; margin-bottom:4px;">
+                      <strong>Daily Steps</strong><span style="color:#0B8A76; font-weight:700;">33%</span>
+                    </div>
+                    <div class="num" style="font-size:1.15rem; font-weight:700;">3,389 <span style="font-size:0.7rem; color:#4C5D68; font-weight:400;">/ 10,000</span></div>
+                    <div class="f-bar"><div style="width:33%; background:#0B8A76;"></div></div>
+                    <div style="margin-top:8px; padding:6px; border:1px solid #E1E9E7; border-radius:8px; font-size:0.62rem; color:#0B8A76;">
+                      Health Connect · Samsung Health<br/><span style="color:#4C5D68;">Refreshes every 1m · Resets at midnight</span>
+                    </div>
+                  </div>
+                  <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+                    <div class="f-card top-cobalt">
+                      <div style="font-size:0.6rem; color:#4C5D68; letter-spacing:0.05em;">WEIGHT AVG</div>
+                      <div class="num" style="font-size:1.05rem; font-weight:700; margin:2px 0;">90.00 kg</div>
+                      <div style="font-size:0.62rem; color:#1D6CE0;">+0.90 kg vs base</div>
+                    </div>
+                    <div class="f-card top-emerald">
+                      <div style="font-size:0.6rem; color:#4C5D68; letter-spacing:0.05em;">7D ADHERENCE</div>
+                      <div class="num" style="font-size:1.05rem; font-weight:700; margin:2px 0;">42%</div>
+                      <div style="font-size:0.62rem; color:#059669;">4 workouts/wk</div>
+                    </div>
+                  </div>
+                  <div class="f-card top-cobalt">
+                    <div style="display:flex; justify-content:space-between; align-items:center;">
+                      <div><strong>Today’s Training Split</strong><div style="font-size:0.64rem; color:#4C5D68;">Scheduled: Pull post.</div></div>
+                      <span class="f-tag">TRAIN ›</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Slide 2: Workout Logger -->
+              <div class="phone-slide" id="slide-workout">
+                <img
+                  class="real-shot zoomable"
+                  src="screenshots/workout.png"
+                  alt="STRATA Vertical Snap Workout Logger screenshot"
+                  onerror="this.parentElement.classList.add('use-fallback')"
+                />
+                <div class="fallback-ui">
+                  <div style="text-align:center; margin-bottom:10px;">
+                    <span class="f-tag mono">● LIVE · 00:08 · 0/20</span>
+                  </div>
+                  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                    <span><span class="f-tag mono">02</span> <strong style="color:#0B8A76; font-size:0.68rem;">EXERCISE 2 OF 7</strong></span>
+                    <span style="font-size:0.64rem; color:#4C5D68;">0/2 sets</span>
+                  </div>
+                  <div style="font-weight:700; font-size:0.95rem;">Mid back row</div>
+                  <div style="font-size:0.65rem; color:#4C5D68; margin-bottom:8px;">e1RM 83.4 kg • Prev Pull post.: 2 sets</div>
+
+                  <div class="f-card">
+                    <div style="display:flex; justify-content:space-between; margin-bottom:6px;">
+                      <span class="f-tag f-tag-amber">Rest-Pause · 2</span>
+                      <span style="font-size:0.63rem; color:#4C5D68;">Prev: 60kg × 9 @8.5</span>
+                    </div>
+                    <div style="border-left:2px solid #D97706; padding-left:8px; font-size:0.68rem;">
+                      <div style="color:#D97706; font-weight:600;">Counts as 1 set (2 parts) · 600 kg</div>
+                      <div style="margin-top:4px;">Main: <strong>60 kg × 7</strong> · Cluster 2: <strong>60 kg × 3</strong></div>
+                    </div>
+                  </div>
+
+                  <div class="f-card">
+                    <div style="display:flex; justify-content:space-between; margin-bottom:6px;">
+                      <span class="f-tag f-tag-amber">Drop · 2</span>
+                      <span class="f-tag f-tag-red">Est. RPE 9.5</span>
+                    </div>
+                    <div style="border-left:2px solid #D97706; padding-left:8px; font-size:0.68rem;">
+                      <div style="color:#D97706; font-weight:600;">Dropset · 2 parts · 753 kg</div>
+                      <div style="margin-top:4px;">Main: <strong>60 kg × 7</strong> → Drop 2: <strong>47.5 kg × 7</strong></div>
+                    </div>
+                  </div>
+
+                  <div class="f-card" style="font-size:0.68rem; color:#4C5D68;">Next #3: Smith Kass press</div>
+                </div>
+              </div>
+
+              <!-- Slide 3: Diet & Food Database -->
+              <div class="phone-slide" id="slide-diet">
+                <img
+                  class="real-shot zoomable"
+                  src="screenshots/diet.png"
+                  alt="STRATA Diet and Food Database screenshot"
+                  onerror="this.parentElement.classList.add('use-fallback')"
+                />
+                <div class="fallback-ui">
+                  <div style="font-size:0.6rem; color:#4C5D68; letter-spacing:0.08em;">NUTRITION</div>
+                  <div style="font-weight:800; font-size:0.95rem;">Diet &amp; Food Database</div>
+                  <div style="font-size:0.65rem; color:#4C5D68; margin-bottom:8px;">Editable meal plan · 185 searchable foods</div>
+
+                  <div style="display:grid; grid-template-columns:1fr 1fr; border:1px solid #CBD6D3; border-radius:8px; overflow:hidden; margin-bottom:9px; font-size:0.68rem; text-align:center;">
+                    <div style="padding:6px; background:#FFFFFF;">Daily Meals</div>
+                    <div style="padding:6px; background:#0B8A76; color:#FFFFFF; font-weight:600;">Meal Plan Template</div>
+                  </div>
+
+                  <div class="f-card top-emerald">
+                    <div style="font-size:0.6rem; color:#4C5D68;">TEMPLATE TOTAL</div>
+                    <div class="num" style="font-size:1.15rem; font-weight:700; margin-bottom:8px;">2929 <span style="font-size:0.7rem; color:#4C5D68; font-weight:400;">/ 2912 kcal</span></div>
+                    <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:6px; font-size:0.62rem;">
+                      <div>P <strong>188</strong>/182g<div class="f-bar"><div style="width:100%; background:#2563EB;"></div></div></div>
+                      <div>C <strong>362</strong>/364g<div class="f-bar"><div style="width:99%; background:#D97706;"></div></div></div>
+                      <div>F <strong>78</strong>/81g<div class="f-bar"><div style="width:96%; background:#E11D48;"></div></div></div>
+                    </div>
+                  </div>
+
+                  <div class="f-card">
+                    <strong>Breakfast</strong> <span style="font-size:0.64rem; color:#4C5D68;">787 kcal · 52g protein</span>
+                    <div style="font-size:0.65rem; color:#4C5D68; margin-top:5px;">• Rolled Oats with Sliced Banana (230g)<br/>• Whey Protein Shake with 2% Milk (285g)</div>
+                  </div>
+                  <div class="f-card">
+                    <strong>Lunch</strong> <span style="font-size:0.64rem; color:#4C5D68;">809 kcal · 64g protein</span>
+                    <div style="font-size:0.65rem; color:#4C5D68; margin-top:5px;">• Pan-Seared Chicken Breast (185g)<br/>• Steamed White Jasmine Rice (360g)</div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Slide 4: AI Buddy -->
+              <div class="phone-slide" id="slide-ai">
+                <img
+                  class="real-shot zoomable"
+                  src="screenshots/ai-buddy.png"
+                  alt="STRATA AI Buddy Coach screenshot"
+                  onerror="this.parentElement.classList.add('use-fallback')"
+                />
+                <div class="fallback-ui">
+                  <div style="font-weight:800; font-size:0.95rem;">✦ AI Buddy</div>
+                  <div style="font-size:0.64rem; color:#4C5D68; margin-bottom:8px;">9 workouts · 17 logs · 2912 kcal goal</div>
+
+                  <div style="display:grid; grid-template-columns:repeat(3,1fr); border:1px solid #CBD6D3; border-radius:8px; overflow:hidden; margin-bottom:9px; font-size:0.65rem; text-align:center;">
+                    <div style="padding:6px; background:#0B8A76; color:#FFFFFF; font-weight:600;">Coach Chat</div>
+                    <div style="padding:6px; background:#FFFFFF;">Insights</div>
+                    <div style="padding:6px; background:#FFFFFF;">Simple Plans</div>
+                  </div>
+
+                  <div style="background:#0B8A76; color:#FFFFFF; padding:8px 10px; border-radius:10px; font-size:0.67rem; margin-bottom:8px; margin-left:18px;">
+                    What are the top insights from my workout history?
+                  </div>
+
+                  <div class="f-card" style="font-size:0.66rem; line-height:1.45;">
+                    <div style="color:#0B8A76; font-weight:700; margin-bottom:4px;">✦ STRATA COACH</div>
+                    <p style="margin-bottom:5px;"><strong>Strong Strength &amp; Progress:</strong> Standing chest press est. 1RM 141.6 kg, Smith hip thrust 266.7 kg, Lat pulldown 148.3 kg.</p>
+                    <p style="margin-bottom:5px;"><strong>High RPE:</strong> Average session RPE sits at 9.1–9.4 across 17–21 sets with stable fatigue (2.5–3/5).</p>
+                    <p style="color:#4C5D68;"><em>Tip: Keep logging diet &amp; steps to match this high-intensity output.</em></p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- STRATA Circular Radial Disk Switcher -->
+          <div class="radial-control-bar">
+            <div class="radial-row" role="tablist" aria-label="Switch app screen">
+              <button class="radial-disk-btn active" data-slide="dashboard" data-name="Dashboard" title="Dashboard">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M3 3h8v8H3V3zm10 0h8v8h-8V3zM3 13h8v8H3v-8zm10 0h8v8h-8v-8z"/></svg>
+              </button>
+              <button class="radial-disk-btn" data-slide="workout" data-name="Workout Logger" title="Workout Logger">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6.5 6.5l11 11M21 21l-1-1M3 3l1 1m14 2l3 3m-3-3l-2-2M6 18l-3-3m3 3l2 2m7-11l-8 8"/></svg>
+              </button>
+              <button class="radial-disk-btn" data-slide="diet" data-name="Diet & Foods" title="Diet & Foods">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M4 3v7a4 4 0 0 0 8 0V3M8 3v18M19 3v18m0-18a3 3 0 0 0-3 3v5h3"/></svg>
+              </button>
+              <button class="radial-disk-btn" data-slide="ai" data-name="AI Buddy" title="AI Buddy">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.2 6.8L21 11l-6.8 2.2L12 20l-2.2-6.8L3 11l6.8-2.2L12 2zm7 14l1 3 3 1-3 1-1 3-1-3-3-1 3-1 1-3z"/></svg>
+              </button>
+            </div>
+            <div class="radial-pill-label">
+              <span class="dot"></span>
+              <span id="radial-current-label">Dashboard</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Visual App Tour (4 Real Screenshots Gallery) -->
+    <section id="screens" class="band-surface">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-kicker mono" data-i18n="tour_kicker">REAL APP SCREENS</span>
+          <h2 data-i18n="tour_title">Built with Jetpack Compose &amp; Material 3 precision.</h2>
+          <p data-i18n="tour_sub">
+            Click any screenshot to inspect the real Android UI—from Rest-Pause and Dropset clusters to live Health Connect step sync and grounded Gemini coaching.
+          </p>
+        </div>
+
+        <div class="gallery-grid">
+          <article class="shot-card">
+            <div class="shot-thumb-wrap">
+              <img class="zoomable" src="screenshots/dashboard.png" alt="Command Dashboard" onerror="this.parentElement.classList.add('missing')" />
+              <div class="shot-placeholder">
+                <strong>screenshots/dashboard.png</strong>
+                <span>Drop your Dashboard screenshot here to display it live.</span>
+              </div>
+            </div>
+            <div class="shot-meta">
+              <h3 data-i18n="shot1_t">Command Dashboard</h3>
+              <p data-i18n="shot1_d">Reorderable cards, Health Connect live steps, Mon–Sun weight avg, 7-day adherence &amp; today’s split.</p>
+            </div>
+          </article>
+
+          <article class="shot-card">
+            <div class="shot-thumb-wrap">
+              <img class="zoomable" src="screenshots/workout.png" alt="Vertical Snap Workout Logger" onerror="this.parentElement.classList.add('missing')" />
+              <div class="shot-placeholder">
+                <strong>screenshots/workout.png</strong>
+                <span>Drop your Workout Logger screenshot here to display it live.</span>
+              </div>
+            </div>
+            <div class="shot-meta">
+              <h3 data-i18n="shot2_t">Vertical Snap Logger</h3>
+              <p data-i18n="shot2_d">One exercise per page, e1RM, previous-session reference, Rest-Pause clusters, Dropsets &amp; RPE tracking.</p>
+            </div>
+          </article>
+
+          <article class="shot-card">
+            <div class="shot-thumb-wrap">
+              <img class="zoomable" src="screenshots/diet.png" alt="Diet and 185-Food Database" onerror="this.parentElement.classList.add('missing')" />
+              <div class="shot-placeholder">
+                <strong>screenshots/diet.png</strong>
+                <span>Drop your Diet screenshot here to display it live.</span>
+              </div>
+            </div>
+            <div class="shot-meta">
+              <h3 data-i18n="shot3_t">Diet &amp; 185-Food DB</h3>
+              <p data-i18n="shot3_d">Daily Meals or Meal Plan Templates with live Protein, Carbs &amp; Fat bars plus custom gram foods.</p>
+            </div>
+          </article>
+
+          <article class="shot-card">
+            <div class="shot-thumb-wrap">
+              <img class="zoomable" src="screenshots/ai-buddy.png" alt="AI Buddy Coach" onerror="this.parentElement.classList.add('missing')" />
+              <div class="shot-placeholder">
+                <strong>screenshots/ai-buddy.png</strong>
+                <span>Drop your AI Buddy screenshot here to display it live.</span>
+              </div>
+            </div>
+            <div class="shot-meta">
+              <h3 data-i18n="shot4_t">AI Buddy Coach</h3>
+              <p data-i18n="shot4_d">Coach Chat, Trajectory Insights &amp; Simple Plans grounded in your actual e1RMs, RPE, fatigue &amp; logs.</p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Features Bento Grid -->
+    <section id="features">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-kicker mono" data-i18n="feat_kicker">CLOSED-LOOP TELEMETRY</span>
+          <h2 data-i18n="feat_title">One unified training, nutrition &amp; recovery engine.</h2>
+          <p data-i18n="feat_sub">
+            Every metric feeds the next: your weigh-ins and Mifflin-St Jeor target shape your macros, while your workout tonnage, RPE, steps, and fatigue power Analytics and AI Buddy.
+          </p>
+        </div>
+
+        <div class="bento-grid">
+          <article class="feature-card span-2">
+            <span class="feature-badge mono">DASHBOARD &amp; METABOLIC ENGINE</span>
+            <h3 data-i18n="f1_t">Customizable Command Center &amp; Live Health Connect</h3>
+            <p data-i18n="f1_d">
+              Reorder or hide dashboard cards per account. Includes a Mifflin-St Jeor BMR/TDEE calculator (Cut, Maintain, Lean Bulk), Mon–Sun natural-week weight smoothing, a 4-Pillar Compliance Matrix (Diet, Weigh-Ins, Workouts, Daily Steps), and live Android Health Connect step syncing (Samsung Health, Google Fit, Fitbit) with 1-minute refresh and automatic midnight rollover.
+            </p>
+            <div class="chip-row mono">
+              <span class="chip">Mifflin-St Jeor</span>
+              <span class="chip">Health Connect Sync</span>
+              <span class="chip">4-Pillar Compliance</span>
+              <span class="chip">Balanced PR Milestones</span>
+            </div>
+          </article>
+
+          <article class="feature-card accent-cobalt">
+            <span class="feature-badge mono">STRENGTH &amp; SPLITS</span>
+            <h3 data-i18n="f2_t">Compound Sets &amp; Vertical Snap Logger</h3>
+            <p data-i18n="f2_d">
+              Log Normal, Dropset, Rest-Pause, and Superset compound sets (counted as one working set while tracking every sub-part’s kg, reps &amp; tonnage). Shows exact previous execution of the same workout, e1RM, live elapsed timer, crash auto-recovery, and a Mon–Sun Multi-Week Split Planner.
+            </p>
+            <div class="chip-row mono">
+              <span class="chip">Rest-Pause &amp; Dropsets</span>
+              <span class="chip">e1RM &amp; RPE</span>
+              <span class="chip">Crash Recovery</span>
+            </div>
+          </article>
+
+          <article class="feature-card accent-amber">
+            <span class="feature-badge mono">NUTRITION ENGINE</span>
+            <h3 data-i18n="f3_t">185 Built-In Foods &amp; Meal Templates</h3>
+            <p data-i18n="f3_d">
+              Switch between Daily Meals and reusable Meal Plan Templates across Breakfast, Lunch, Pre/Post Workout, Dinner, and Snack slots—with exact gram macros and custom foods.
+            </p>
+            <div class="macro-bar-demo mono">
+              <div class="macro-item">
+                <span style="color:var(--macro-protein); font-weight:700;">Protein</span>
+                <div class="track"><div style="width:94%; height:100%; background:var(--macro-protein);"></div></div>
+              </div>
+              <div class="macro-item">
+                <span style="color:var(--macro-carbs); font-weight:700;">Carbs</span>
+                <div class="track"><div style="width:82%; height:100%; background:var(--macro-carbs);"></div></div>
+              </div>
+              <div class="macro-item">
+                <span style="color:var(--macro-fat); font-weight:700;">Fat</span>
+                <div class="track"><div style="width:76%; height:100%; background:var(--macro-fat);"></div></div>
+              </div>
+            </div>
+          </article>
+
+          <article class="feature-card">
+            <span class="feature-badge mono">AI BUDDY • GEMINI</span>
+            <h3 data-i18n="f4_t">Data-Grounded AI Coaching</h3>
+            <p data-i18n="f4_d">
+              Powered by Firebase AI Logic (Gemini) and protected by App Check. Reads your real e1RMs, session RPE, volume, fatigue, weight, and adherence to provide Coach Chat, <code>STRENGTH</code> / <code>WATCH</code> / <code>TIP</code> insights, and 1-tap meal &amp; workout generators.
+            </p>
+            <div class="chip-row mono">
+              <span class="chip">Coach Chat</span>
+              <span class="chip">Insights</span>
+              <span class="chip">Simple Plans</span>
+            </div>
+          </article>
+
+          <article class="feature-card accent-cobalt">
+            <span class="feature-badge mono">ERGONOMICS &amp; I18N</span>
+            <h3 data-i18n="f5_t">Radial Disk Menu &amp; Trilingual UI</h3>
+            <p data-i18n="f5_d">
+              Thumb-driven bottom radial disk navigator for effortless one-handed switching, guided first-run walkthrough, crisp Alabaster Light &amp; Deep Obsidian Dark themes, and instant switching between English, Español (España), and Català.
+            </p>
+            <div class="chip-row mono">
+              <span class="chip">Radial Disk Nav</span>
+              <span class="chip">Light &amp; Dark</span>
+              <span class="chip">EN / ES / CA</span>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Transparency Section: What It Gives vs What It Doesn't -->
+    <section id="transparency" class="band-surface">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-kicker mono" style="color: var(--tertiary);" data-i18n="byo_kicker">FULL TRANSPARENCY</span>
+          <h2 data-i18n="byo_title">What STRATA includes — and what it doesn’t.</h2>
+          <p data-i18n="byo_sub">
+            STRATA is an open-source, self-configured Android project—not a paid SaaS with a shared server. Here is the honest breakdown before you clone the repository.
+          </p>
+        </div>
+
+        <div class="compare-grid">
+          <!-- What STRATA Gives You -->
+          <div class="compare-card yes-card">
+            <div class="compare-top">
+              <h3 data-i18n="yes_head">What STRATA Gives You</h3>
+              <span class="status-pill pill-yes mono">INCLUDED</span>
+            </div>
+            <ul class="compare-list">
+              <li>
+                <span class="mark yes">✓</span>
+                <div>
+                  <strong data-i18n="y1_t">Full Native Android Source Code</strong>
+                  <span data-i18n="y1_d">Complete Kotlin &amp; Jetpack Compose (Material 3) app with Dashboard, Vertical Snap Workout Logger, Nutrition, Analytics, AI Buddy, and Onboarding.</span>
+                </div>
+              </li>
+              <li>
+                <span class="mark yes">✓</span>
+                <div>
+                  <strong data-i18n="y2_t">Database Security Rules &amp; Config Templates</strong>
+                  <span data-i18n="y2_d">Ready-to-deploy <code>firestore.rules</code>, <code>firestore.test.js</code>, <code>firebase-blueprint.json</code>, and <code>config-templates</code> so you can bootstrap your backend fast.</span>
+                </div>
+              </li>
+              <li>
+                <span class="mark yes">✓</span>
+                <div>
+                  <strong data-i18n="y3_t">185 Offline Foods &amp; 6 Localized Home Widgets</strong>
+                  <span data-i18n="y3_d">Searchable macro catalog, Mifflin-St Jeor engine, Health Connect step sync, and 6 native Android widgets out of the box.</span>
+                </div>
+              </li>
+              <li>
+                <span class="mark yes">✓</span>
+                <div>
+                  <strong data-i18n="y4_t">Zero Subscriptions, Ads, or Tracking</strong>
+                  <span data-i18n="y4_d">100% open source. No paywalled charts, no monthly fees, and no company selling your body-weight or training logs.</span>
+                </div>
+              </li>
+            </ul>
+          </div>
+
+          <!-- What STRATA Does NOT Include -->
+          <div class="compare-card no-card">
+            <div class="compare-top">
+              <h3 data-i18n="no_head">What STRATA Does NOT Include</h3>
+              <span class="status-pill pill-byo mono">BRING YOUR OWN</span>
+            </div>
+            <ul class="compare-list">
+              <li>
+                <span class="mark no">!</span>
+                <div>
+                  <strong data-i18n="n1_t">No Shared Cloud Database</strong>
+                  <span data-i18n="n1_d">STRATA does not come wired to a public database. You create your own free-tier Firebase project (Auth + Cloud Firestore) and add your own <code>google-services.json</code>.</span>
+                </div>
+              </li>
+              <li>
+                <span class="mark no">!</span>
+                <div>
+                  <strong data-i18n="n2_t">No Pre-Bundled AI API Key / Gemini Quota</strong>
+                  <span data-i18n="n2_d">AI Buddy uses Firebase AI Logic (Gemini) + App Check on <em>your</em> Firebase project. You control API access and billing caps directly (the core training &amp; diet app works even without AI).</span>
+                </div>
+              </li>
+              <li>
+                <span class="mark no">!</span>
+                <div>
+                  <strong data-i18n="n3_t">No Play Store Listing or iOS Version</strong>
+                  <span data-i18n="n3_d">Native Android only (API 26+ / Android 8.0+). You compile and install from source using Android Studio or Gradle.</span>
+                </div>
+              </li>
+              <li>
+                <span class="mark no">!</span>
+                <div>
+                  <strong data-i18n="n4_t">No Managed SaaS Hosting</strong>
+                  <span data-i18n="n4_d">You own and manage your own Firebase instance—giving you total data sovereignty, in exchange for a one-time setup via the README.</span>
+                </div>
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="privacy-callout">
+          <div data-i18n="byo_note">
+            <strong>Why self-hosted Firebase &amp; AI?</strong> Because your health data shouldn’t live on someone else’s server, and bringing your own Gemini quota keeps STRATA permanently free of subscriptions.
+          </div>
+          <a
+            href="https://github.com/hermit017/STRATA#readme"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn btn-outline btn-sm"
+            data-i18n="read_readme"
+          >
+            Read Setup Guide →
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6 Android Home Screen Widgets -->
+    <section id="widgets">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-kicker mono" data-i18n="wid_kicker">ANDROID HOME SCREEN</span>
+          <h2 data-i18n="wid_title">6 custom localized widgets.</h2>
+          <p data-i18n="wid_sub">
+            Glanceable telemetry right on your Android launcher—automatically updating in English, Español, or Català.
+          </p>
+        </div>
+
+        <div class="widgets-grid">
+          <div class="widget-card">
+            <h4>Compliance &amp; Consistency <span class="widget-num mono">01</span></h4>
+            <p>7-day compliance ring, active streak counter, KPI summary, and 4-pillar adherence matrix.</p>
+          </div>
+          <div class="widget-card">
+            <h4>Calories &amp; Macros <span class="widget-num mono">02</span></h4>
+            <p>Daily calorie ring paired with Cobalt Protein, Amber Carbs, and Rose Fat progress bars.</p>
+          </div>
+          <div class="widget-card">
+            <h4>Dashboard Overview <span class="widget-num mono">03</span></h4>
+            <p>Unified snapshot of today’s weight, calories, compliance percentage, and scheduled split.</p>
+          </div>
+          <div class="widget-card">
+            <h4>Quick Actions <span class="widget-num mono">04</span></h4>
+            <p>One-tap shortcuts straight to Log Weight, Log Meal, and Start Workout.</p>
+          </div>
+          <div class="widget-card">
+            <h4>AI Buddy (Small) <span class="widget-num mono">05</span></h4>
+            <p>Compact daily AI coaching badge and fast quick-launch trigger into Coach Chat.</p>
+          </div>
+          <div class="widget-card">
+            <h4>AI Buddy (Expanded) <span class="widget-num mono">06</span></h4>
+            <p>Expanded coaching card surfacing today’s actionable trajectory insight on your home screen.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Self-Host Quick Start -->
+    <section id="setup" class="band-surface">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-kicker mono" data-i18n="set_kicker">GET STARTED ON GITHUB</span>
+          <h2 data-i18n="set_title">Clone, connect Firebase, and build.</h2>
+          <p data-i18n="set_sub">
+            Everything you need—including Firestore security rules, tests, and config templates—lives in the public GitHub repository.
+          </p>
+        </div>
+
+        <div class="setup-grid">
+          <div>
+            <div class="step-card">
+              <div class="step-badge mono">01</div>
+              <div>
+                <h4 data-i18n="s1_t">Clone the Repository</h4>
+                <p data-i18n="s1_d">Download the Kotlin &amp; Jetpack Compose project from GitHub and open it in Android Studio.</p>
+              </div>
+            </div>
+            <div class="step-card">
+              <div class="step-badge mono">02</div>
+              <div>
+                <h4 data-i18n="s2_t">Plug In Your Firebase &amp; AI Logic</h4>
+                <p data-i18n="s2_d">Create your Firebase project (Auth + Firestore + App Check), deploy <code>firestore.rules</code>, add <code>app/google-services.json</code>, and enable Gemini via Firebase AI Logic if you want AI Buddy.</p>
+              </div>
+            </div>
+            <div class="step-card">
+              <div class="step-badge mono">03</div>
+              <div>
+                <h4 data-i18n="s3_t">Install on Android (API 26+)</h4>
+                <p data-i18n="s3_d">Compile with Gradle, install on your phone, connect Health Connect for live steps, and start logging.</p>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <div class="terminal">
+              <div class="terminal-top mono">
+                <span>strata-setup.sh</span>
+                <button class="copy-btn mono" id="copy-clone" type="button">Copy clone</button>
+              </div>
+              <div class="terminal-body mono">
+                <div><span class="t-dim"># 1. Clone STRATA</span></div>
+                <div><span class="t-em">git clone</span> https://github.com/hermit017/STRATA.git</div>
+                <div><span class="t-em">cd</span> STRATA</div>
+                <br />
+                <div><span class="t-dim"># 2. Prepare environment &amp; Firebase config</span></div>
+                <div><span class="t-em">cp</span> <span class="t-am">.env.example</span> <span class="t-am">.env</span></div>
+                <div><span class="t-dim"># Add your app/google-services.json</span></div>
+                <div><span class="t-dim"># Deploy firestore.rules to your Firebase project</span></div>
+                <br />
+                <div><span class="t-dim"># 3. Build Android debug APK</span></div>
+                <div><span class="t-em">./gradlew</span> assembleDebug</div>
+              </div>
+            </div>
+
+            <div class="stack-row mono">
+              <span class="chip">Kotlin</span>
+              <span class="chip">Jetpack Compose M3</span>
+              <span class="chip">Android API 26+</span>
+              <span class="chip">Firebase Auth &amp; Firestore</span>
+              <span class="chip">Firebase AI Logic (Gemini)</span>
+              <span class="chip">App Check</span>
+              <span class="chip">Health Connect</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Final GitHub Redirect CTA -->
+    <section>
+      <div class="container">
+        <div class="cta-box">
+          <h2 data-i18n="cta_title">Ready to explore STRATA on GitHub?</h2>
+          <p data-i18n="cta_sub">
+            Inspect the Jetpack Compose architecture, review the Firestore rules, follow the setup guide, and star the repository.
+          </p>
+          <div style="display:flex; justify-content:center; gap:12px; flex-wrap:wrap;">
+            <a
+              href="https://github.com/hermit017/STRATA"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn btn-primary"
+            >
+              <svg width="17" height="17" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+                <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/>
+              </svg>
+              github.com/hermit017/STRATA
+            </a>
+            <a
+              href="https://github.com/hermit017/STRATA/issues"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn btn-outline"
+              data-i18n="cta_issues"
+            >
+              Issues &amp; Discussions
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer>
+    <div class="container footer-inner">
+      <div>
+        <strong style="color: var(--on-surface); letter-spacing: 0.06em;">STRATA</strong>
+        — <span data-i18n="footer_tag">Open-source native Android fitness telemetry.</span>
+      </div>
+      <div class="footer-links">
+        <a href="https://github.com/hermit017/STRATA" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a href="https://github.com/hermit017/STRATA/blob/main/README.md" target="_blank" rel="noopener noreferrer">README</a>
+        <a href="https://github.com/hermit017/STRATA/blob/main/firestore.rules" target="_blank" rel="noopener noreferrer">firestore.rules</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Lightbox Modal -->
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Screenshot preview">
+    <button class="lightbox-close" id="lightbox-close" aria-label="Close">✕</button>
+    <img id="lightbox-img" src="" alt="Enlarged STRATA screenshot" />
+  </div>
+
+  <script>
+    /* ============================================================
+       1. LIGHT / DARK THEME TOGGLE (Exact Color.kt tokens)
+       ============================================================ */
+    const htmlEl = document.documentElement;
+    const themeToggle = document.getElementById('theme-toggle');
+    const themeIcon = document.getElementById('theme-icon');
+
+    function setTheme(mode) {
+      htmlEl.setAttribute('data-theme', mode);
+      themeIcon.textContent = mode === 'dark' ? '☀️' : '🌙';
+      try { localStorage.setItem('strata-theme', mode); } catch {}
+    }
+
+    try {
+      const savedTheme = localStorage.getItem('strata-theme');
+      if (savedTheme === 'dark' || savedTheme === 'light') setTheme(savedTheme);
+    } catch {}
+
+    themeToggle.addEventListener('click', () => {
+      const next = htmlEl.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      setTheme(next);
+    });
+
+    /* ============================================================
+       2. RADIAL DISK SCREEN SWITCHER
+       ============================================================ */
+    const radialBtns = document.querySelectorAll('.radial-disk-btn');
+    const slides = document.querySelectorAll('.phone-slide');
+    const radialLabel = document.getElementById('radial-current-label');
+
+    radialBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const target = btn.getAttribute('data-slide');
+        const name = btn.getAttribute('data-name');
+
+        radialBtns.forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+
+        slides.forEach((s) => s.classList.remove('active'));
+        const activeSlide = document.getElementById('slide-' + target);
+        if (activeSlide) activeSlide.classList.add('active');
+
+        if (radialLabel) radialLabel.textContent = name;
+      });
+    });
+
+    /* ============================================================
+       3. LIGHTBOX ZOOM FOR REAL SCREENSHOTS
+       ============================================================ */
+    const lightbox = document.getElementById('lightbox');
+    const lightboxImg = document.getElementById('lightbox-img');
+    const lightboxClose = document.getElementById('lightbox-close');
+
+    document.querySelectorAll('.zoomable').forEach((img) => {
+      img.addEventListener('click', () => {
+        if (!img.complete || img.naturalWidth === 0) return;
+        lightboxImg.src = img.src;
+        lightboxImg.alt = img.alt;
+        lightbox.classList.add('open');
+      });
+    });
+
+    function closeLightbox() { lightbox.classList.remove('open'); }
+    lightboxClose.addEventListener('click', closeLightbox);
+    lightbox.addEventListener('click', (e) => { if (e.target === lightbox) closeLightbox(); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeLightbox(); });
+
+    /* ============================================================
+       4. COPY GIT CLONE COMMAND
+       ============================================================ */
+    const copyBtn = document.getElementById('copy-clone');
+    copyBtn.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText('git clone https://github.com/hermit017/STRATA.git');
+        copyBtn.textContent = 'Copied!';
+        setTimeout(() => (copyBtn.textContent = 'Copy clone'), 1800);
+      } catch {
+        copyBtn.textContent = 'Copy failed';
+      }
+    });
+
+    /* ============================================================
+       5. INSTANT EN / ES / CA TRANSLATIONS (Mirroring STRATA)
+       ============================================================ */
+    const i18n = {
+      en: {
+        nav_screens: "App Tour", nav_features: "Features", nav_byo: "Included vs. BYO", nav_widgets: "Widgets", nav_setup: "Setup",
+        hero_badge: "OPEN SOURCE • NATIVE ANDROID (KOTLIN + COMPOSE)",
+        hero_title: "Track what matters. <span>Own every layer.</span>",
+        hero_sub: "STRATA unifies precision strength logging, Mifflin-St Jeor metabolic nutrition, live Health Connect step syncing, and data-grounded AI coaching in one fast native Android app—backed by <strong>your own</strong> Firebase project.",
+        cta_github: "View on GitHub", cta_byo: "What’s Included vs. Not",
+        kpi_sub: "No subscriptions", kpi_foods: "Built-in foods", kpi_widgets: "Home widgets", kpi_lang: "Instant switch",
+        tour_kicker: "REAL APP SCREENS", tour_title: "Built with Jetpack Compose & Material 3 precision.",
+        tour_sub: "Click any screenshot to inspect the real Android UI—from Rest-Pause and Dropset clusters to live Health Connect step sync and grounded Gemini coaching.",
+        shot1_t: "Command Dashboard", shot1_d: "Reorderable cards, Health Connect live steps, Mon–Sun weight avg, 7-day adherence & today’s split.",
+        shot2_t: "Vertical Snap Logger", shot2_d: "One exercise per page, e1RM, previous-session reference, Rest-Pause clusters, Dropsets & RPE tracking.",
+        shot3_t: "Diet & 185-Food DB", shot3_d: "Daily Meals or Meal Plan Templates with live Protein, Carbs & Fat bars plus custom gram foods.",
+        shot4_t: "AI Buddy Coach", shot4_d: "Coach Chat, Trajectory Insights & Simple Plans grounded in your actual e1RMs, RPE, fatigue & logs.",
+        feat_kicker: "CLOSED-LOOP TELEMETRY", feat_title: "One unified training, nutrition & recovery engine.",
+        feat_sub: "Every metric feeds the next: your weigh-ins and Mifflin-St Jeor target shape your macros, while your workout tonnage, RPE, steps, and fatigue power Analytics and AI Buddy.",
+        byo_kicker: "FULL TRANSPARENCY", byo_title: "What STRATA includes — and what it doesn’t.",
+        byo_sub: "STRATA is an open-source, self-configured Android project—not a paid SaaS with a shared server. Here is the honest breakdown before you clone the repository.",
+        yes_head: "What STRATA Gives You", no_head: "What STRATA Does NOT Include",
+        y1_t: "Full Native Android Source Code", y1_d: "Complete Kotlin & Jetpack Compose (Material 3) app with Dashboard, Vertical Snap Workout Logger, Nutrition, Analytics, AI Buddy, and Onboarding.",
+        y2_t: "Database Security Rules & Config Templates", y2_d: "Ready-to-deploy <code>firestore.rules</code>, <code>firestore.test.js</code>, <code>firebase-blueprint.json</code>, and <code>config-templates</code> so you can bootstrap your backend fast.",
+        y3_t: "185 Offline Foods & 6 Localized Home Widgets", y3_d: "Searchable macro catalog, Mifflin-St Jeor engine, Health Connect step sync, and 6 native Android widgets out of the box.",
+        y4_t: "Zero Subscriptions, Ads, or Tracking", y4_d: "100% open source. No paywalled charts, no monthly fees, and no company selling your body-weight or training logs.",
+        n1_t: "No Shared Cloud Database", n1_d: "STRATA does not come wired to a public database. You create your own free-tier Firebase project (Auth + Cloud Firestore) and add your own <code>google-services.json</code>.",
+        n2_t: "No Pre-Bundled AI API Key / Gemini Quota", n2_d: "AI Buddy uses Firebase AI Logic (Gemini) + App Check on <em>your</em> Firebase project. You control API access and billing caps directly (the core training & diet app works even without AI).",
+        n3_t: "No Play Store Listing or iOS Version", n3_d: "Native Android only (API 26+ / Android 8.0+). You compile and install from source using Android Studio or Gradle.",
+        n4_t: "No Managed SaaS Hosting", n4_d: "You own and manage your own Firebase instance—giving you total data sovereignty, in exchange for a one-time setup via the README.",
+        byo_note: "<strong>Why self-hosted Firebase & AI?</strong> Because your health data shouldn’t live on someone else’s server, and bringing your own Gemini quota keeps STRATA permanently free of subscriptions.",
+        read_readme: "Read Setup Guide →",
+        wid_kicker: "ANDROID HOME SCREEN", wid_title: "6 custom localized widgets.", wid_sub: "Glanceable telemetry right on your Android launcher—automatically updating in English, Español, or Català.",
+        set_kicker: "GET STARTED ON GITHUB", set_title: "Clone, connect Firebase, and build.", set_sub: "Everything you need—including Firestore security rules, tests, and config templates—lives in the public GitHub repository.",
+        s1_t: "Clone the Repository", s1_d: "Download the Kotlin & Jetpack Compose project from GitHub and open it in Android Studio.",
+        s2_t: "Plug In Your Firebase & AI Logic", s2_d: "Create your Firebase project (Auth + Firestore + App Check), deploy <code>firestore.rules</code>, add <code>app/google-services.json</code>, and enable Gemini via Firebase AI Logic if you want AI Buddy.",
+        s3_t: "Install on Android (API 26+)", s3_d: "Compile with Gradle, install on your phone, connect Health Connect for live steps, and start logging.",
+        cta_title: "Ready to explore STRATA on GitHub?", cta_sub: "Inspect the Jetpack Compose architecture, review the Firestore rules, follow the setup guide, and star the repository.",
+        cta_issues: "Issues & Discussions", footer_tag: "Open-source native Android fitness telemetry."
+      },
+      es: {
+        nav_screens: "Capturas", nav_features: "Funciones", nav_byo: "Qué incluye y qué no", nav_widgets: "Widgets", nav_setup: "Instalación",
+        hero_badge: "CÓDIGO ABIERTO • ANDROID NATIVO (KOTLIN + COMPOSE)",
+        hero_title: "Mide lo que importa. <span>Controla cada capa.</span>",
+        hero_sub: "STRATA une registro de fuerza de precisión, nutrición metabólica Mifflin-St Jeor, pasos en vivo con Health Connect y coach IA en una app nativa Android—conectada a <strong>tu propio</strong> proyecto de Firebase.",
+        cta_github: "Ver en GitHub", cta_byo: "Qué incluye y qué no",
+        kpi_sub: "Sin suscripciones", kpi_foods: "Alimentos incluidos", kpi_widgets: "Widgets nativos", kpi_lang: "Cambio instantáneo",
+        tour_kicker: "CAPTURAS REALES", tour_title: "Diseñada con Jetpack Compose y Material 3.",
+        tour_sub: "Pulsa cualquier captura para ver la interfaz Android real: desde Rest-Pause y Dropsets hasta pasos con Health Connect y coaching con Gemini.",
+        shot1_t: "Panel de Control", shot1_d: "Tarjetas reordenables, pasos en vivo de Health Connect, peso medio semanal, adherencia 7d y split diario.",
+        shot2_t: "Registro Vertical Snap", shot2_d: "Un ejercicio por página, e1RM, referencia de la sesión anterior, Rest-Pause, Dropsets y control de RPE.",
+        shot3_t: "Dieta y 185 Alimentos", shot3_d: "Registro diario o plantilla de comidas con barras de Proteína, Carbos y Grasas + alimentos propios.",
+        shot4_t: "AI Buddy Coach", shot4_d: "Chat, Insights y Planes Simples basados en tus e1RM reales, RPE, fatiga y registros.",
+        feat_kicker: "TELEMETRÍA CERRADA", feat_title: "Un motor unificado de entrenamiento, dieta y recuperación.",
+        feat_sub: "Cada métrica alimenta a la siguiente: tus pesajes y objetivo Mifflin-St Jeor ajustan tus macros, mientras el tonelaje, RPE, pasos y fatiga guían tus gráficas y a AI Buddy.",
+        byo_kicker: "TRANSPARENCIA TOTAL", byo_title: "Qué ofrece STRATA — y qué NO incluye.",
+        byo_sub: "STRATA es un proyecto Android de código abierto y auto-configurado, no un SaaS con servidor compartido. Esto es lo que incluye el repositorio y lo que debes aportar tú.",
+        yes_head: "Qué te ofrece STRATA", no_head: "Qué NO incluye (lo aportas tú)",
+        y1_t: "Código fuente Android nativo completo", y1_d: "App completa en Kotlin y Jetpack Compose (Material 3) con Dashboard, Logger de entrenos, Nutrición, Analítica, AI Buddy y Onboarding.",
+        y2_t: "Reglas de seguridad y plantillas de configuración", y2_d: "Incluye <code>firestore.rules</code>, <code>firestore.test.js</code>, <code>firebase-blueprint.json</code> y <code>config-templates</code> listos para desplegar.",
+        y3_t: "185 alimentos locales y 6 widgets Android", y3_d: "Catálogo de alimentos, motor Mifflin-St Jeor, sincronización con Health Connect y 6 widgets localizados.",
+        y4_t: "Cero suscripciones, anuncios o rastreo", y4_d: "100% open source. Sin gráficas de pago, sin cuotas mensuales y sin terceros vendiendo tus datos.",
+        n1_t: "Sin base de datos en la nube compartida", n1_d: "STRATA no viene conectada a ningún servidor público. Creas tu propio proyecto Firebase (Auth + Cloud Firestore) y añades tu <code>google-services.json</code>.",
+        n2_t: "Sin API key de IA ni cuota de Gemini incluida", n2_d: "AI Buddy usa Firebase AI Logic (Gemini) + App Check en <em>tu</em> proyecto Firebase. Tú controlas acceso y costes (el resto de la app funciona sin IA).",
+        n3_t: "No está en Google Play ni tiene versión iOS", n3_d: "Solo Android nativo (API 26+ / Android 8.0+). Se compila desde el código fuente con Android Studio o Gradle.",
+        n4_t: "Sin alojamiento SaaS gestionado", n4_d: "Tú eres dueño de tu instancia de Firebase: privacidad total a cambio de seguir la configuración inicial del README.",
+        byo_note: "<strong>¿Por qué Firebase e IA propios?</strong> Porque tus datos de salud te pertenecen y usar tu propia cuota de Gemini mantiene STRATA libre de suscripciones para siempre.",
+        read_readme: "Leer guía en GitHub →",
+        wid_kicker: "PANTALLA DE INICIO ANDROID", wid_title: "6 widgets nativos localizados.", wid_sub: "Telemetría de un vistazo en tu pantalla de inicio, actualizados automáticamente en Español, Català o English.",
+        set_kicker: "EMPEZAR EN GITHUB", set_title: "Clona, conecta Firebase y compila.", set_sub: "Todo el código, reglas de Firestore, tests y plantillas de configuración están en el repositorio público.",
+        s1_t: "Clona el repositorio", s1_d: "Descarga el proyecto Kotlin + Jetpack Compose desde GitHub y ábrelo en Android Studio.",
+        s2_t: "Conecta tu Firebase y AI Logic", s2_d: "Crea tu proyecto Firebase (Auth + Firestore + App Check), despliega <code>firestore.rules</code>, añade <code>app/google-services.json</code> y activa Gemini si quieres AI Buddy.",
+        s3_t: "Instala en Android (API 26+)", s3_d: "Compila con Gradle, instala en tu móvil, autoriza Health Connect para los pasos y empieza a registrar.",
+        cta_title: "¿Listo para ver STRATA en GitHub?", cta_sub: "Explora la arquitectura en Jetpack Compose, revisa las reglas de Firestore, sigue la guía y deja una estrella al proyecto.",
+        cta_issues: "Issues y Discusiones", footer_tag: "Telemetría fitness nativa para Android de código abierto."
+      },
+      ca: {
+        nav_screens: "Captures", nav_features: "Funcions", nav_byo: "Què inclou i què no", nav_widgets: "Widgets", nav_setup: "Instal·lació",
+        hero_badge: "CODI OBERT • ANDROID NATIU (KOTLIN + COMPOSE)",
+        hero_title: "Mesura el que importa. <span>Controla cada capa.</span>",
+        hero_sub: "STRATA uneix registre de força de precisió, nutrició metabòlica Mifflin-St Jeor, passos en viu amb Health Connect i coach IA en una app nativa Android—connectada al <strong>teu propi</strong> projecte Firebase.",
+        cta_github: "Veure a GitHub", cta_byo: "Què inclou i què no",
+        kpi_sub: "Sense subscripcions", kpi_foods: "Aliments inclosos", kpi_widgets: "Widgets natius", kpi_lang: "Canvi instantani",
+        tour_kicker: "CAPTURES REALS", tour_title: "Construïda amb Jetpack Compose i Material 3.",
+        tour_sub: "Fes clic a qualsevol captura per inspeccionar la interfície Android real: des de Rest-Pause i Dropsets fins a passos amb Health Connect i coaching amb Gemini.",
+        shot1_t: "Panell de Control", shot1_d: "Targetes reordenables, passos en viu de Health Connect, pes mitjà setmanal, adherència 7d i split diari.",
+        shot2_t: "Registre Vertical Snap", shot2_d: "Un exercici per pàgina, e1RM, referència de la sessió anterior, Rest-Pause, Dropsets i control de RPE.",
+        shot3_t: "Dieta i 185 Aliments", shot3_d: "Registre diari o plantilla de menjars amb barres de Proteïna, Carbs i Greixos + aliments propis.",
+        shot4_t: "AI Buddy Coach", shot4_d: "Xat, Insights i Plans Simples basats en els teus e1RM reals, RPE, fatiga i registres.",
+        feat_kicker: "TELEMETRIA TANCADA", feat_title: "Un motor unificat d'entrenament, dieta i recuperació.",
+        feat_sub: "Cada mètrica alimenta la següent: els pesatges i l'objectiu Mifflin-St Jeor ajusten els macros, mentre el tonatge, RPE, passos i fatiga guien les gràfiques i AI Buddy.",
+        byo_kicker: "TRANSPARÈNCIA TOTAL", byo_title: "Què ofereix STRATA — i què NO inclou.",
+        byo_sub: "STRATA és un projecte Android de codi obert i autoconfigurat, no un SaaS amb servidor compartit. Aquí tens el detall honest abans de clonar el repositori.",
+        yes_head: "Què t'ofereix STRATA", no_head: "Què NO inclou (ho aportes tu)",
+        y1_t: "Codi font Android natiu complet", y1_d: "App completa en Kotlin i Jetpack Compose (Material 3) amb Dashboard, Logger d'entrenos, Nutrició, Analítica, AI Buddy i Onboarding.",
+        y2_t: "Regles de seguretat i plantilles", y2_d: "Inclou <code>firestore.rules</code>, <code>firestore.test.js</code>, <code>firebase-blueprint.json</code> i <code>config-templates</code> llestos per desplegar.",
+        y3_t: "185 aliments locals i 6 widgets Android", y3_d: "Catàleg d'aliments, motor Mifflin-St Jeor, sincronització amb Health Connect i 6 widgets localitzats.",
+        y4_t: "Zero subscripcions, anuncis o rastreig", y4_d: "100% codi obert. Sense gràfiques de pagament, sense quotes mensuals i sense tercers venent les teves dades.",
+        n1_t: "Sense base de dades al núvol compartida", n1_d: "STRATA no ve connectada a cap servidor públic. Crees el teu propi projecte Firebase (Auth + Cloud Firestore) i afegeixes el teu <code>google-services.json</code>.",
+        n2_t: "Sense API key d'IA ni quota Gemini inclosa", n2_d: "AI Buddy utilitza Firebase AI Logic (Gemini) + App Check al <em>teu</em> projecte Firebase. Tu controles accés i límits (la resta de l'app funciona sense IA).",
+        n3_t: "No és a Google Play ni té versió iOS", n3_d: "Només Android natiu (API 26+ / Android 8.0+). Es compila des del codi font amb Android Studio o Gradle.",
+        n4_t: "Sense allotjament SaaS gestionat", n4_d: "Tu ets propietari de la teva instància de Firebase: sobirania total de dades a canvi de la configuració inicial del README.",
+        byo_note: "<strong>Per què Firebase i IA propis?</strong> Perquè les teves dades de salut són teves i fer servir la teva quota de Gemini manté STRATA lliure de subscripcions per sempre.",
+        read_readme: "Llegir guia a GitHub →",
+        wid_kicker: "PANTALLA D'INICI ANDROID", wid_title: "6 widgets natius localitzats.", wid_sub: "Telemetria d'una ullada a la pantalla d'inici, actualitzada automàticament en Català, Español o English.",
+        set_kicker: "COMENÇAR A GITHUB", set_title: "Clona, connecta Firebase i compila.", set_sub: "Tot el codi, regles de Firestore, tests i plantilles de configuració són al repositori públic.",
+        s1_t: "Clona el repositori", s1_d: "Descarrega el projecte Kotlin + Jetpack Compose des de GitHub i obre'l a Android Studio.",
+        s2_t: "Connecta el teu Firebase i AI Logic", s2_d: "Crea el teu projecte Firebase (Auth + Firestore + App Check), desplega <code>firestore.rules</code>, afegeix <code>app/google-services.json</code> i activa Gemini si vols AI Buddy.",
+        s3_t: "Instal·la a Android (API 26+)", s3_d: "Compila amb Gradle, instal·la al mòbil, autoritza Health Connect per als passos i comença a registrar.",
+        cta_title: "Llest per explorar STRATA a GitHub?", cta_sub: "Inspecciona l'arquitectura Jetpack Compose, revisa les regles de Firestore, segueix la guia i dona una estrella al projecte.",
+        cta_issues: "Issues i Discussions", footer_tag: "Telemetria fitness nativa per a Android de codi obert."
+      }
+    };
+
+    const langBtns = document.querySelectorAll('.lang-btn');
+    function applyLanguage(lang) {
+      const dict = i18n[lang] || i18n.en;
+      document.documentElement.lang = lang;
+      document.querySelectorAll('[data-i18n]').forEach((el) => {
+        const key = el.getAttribute('data-i18n');
+        if (dict[key]) el.innerHTML = dict[key];
+      });
+      langBtns.forEach((b) => b.classList.toggle('active', b.getAttribute('data-lang') === lang));
+    }
+
+    langBtns.forEach((btn) => {
+      btn.addEventListener('click', () => applyLanguage(btn.getAttribute('data-lang')));
+    });
+  </script>
+</body>
+</html>
