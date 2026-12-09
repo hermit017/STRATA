@@ -404,7 +404,7 @@
       flex: 1;
       position: relative;
       overflow: hidden;
-      background: #F4F7F6;
+      background: var(--bg);
     }
 
     .phone-slide {
@@ -1195,8 +1195,11 @@
               <div class="phone-slide active" id="slide-dashboard">
                 <img
                   class="real-shot zoomable"
-                  src="screenshots/dashboard.png"
+                  src="screenshots/DASHBOARD_STRATA.jpg"
+                  data-light-src="screenshots/DASHBOARD_STRATA.jpg"
+                  data-dark-src="screenshots/DARK_DASHBOARD_STRATA.jpg"
                   alt="STRATA Command Dashboard screenshot"
+                  onload="this.parentElement.classList.remove('use-fallback')"
                   onerror="this.parentElement.classList.add('use-fallback')"
                 />
                 <div class="fallback-ui">
@@ -1247,8 +1250,11 @@
               <div class="phone-slide" id="slide-workout">
                 <img
                   class="real-shot zoomable"
-                  src="screenshots/workout.png"
+                  src="screenshots/WORKOUT_LOGGER_STRATA.jpg"
+                  data-light-src="screenshots/WORKOUT_LOGGER_STRATA.jpg"
+                  data-dark-src="screenshots/DARK_WORKOUT_LOGGER_STRATA.jpg"
                   alt="STRATA Vertical Snap Workout Logger screenshot"
+                  onload="this.parentElement.classList.remove('use-fallback')"
                   onerror="this.parentElement.classList.add('use-fallback')"
                 />
                 <div class="fallback-ui">
@@ -1292,8 +1298,11 @@
               <div class="phone-slide" id="slide-diet">
                 <img
                   class="real-shot zoomable"
-                  src="screenshots/diet.png"
+                  src="screenshots/MEALPLAN_STRATA.jpg"
+                  data-light-src="screenshots/MEALPLAN_STRATA.jpg"
+                  data-dark-src="screenshots/DARK_MEALPLAN_STRATA.jpg"
                   alt="STRATA Diet and Food Database screenshot"
+                  onload="this.parentElement.classList.remove('use-fallback')"
                   onerror="this.parentElement.classList.add('use-fallback')"
                 />
                 <div class="fallback-ui">
@@ -1331,8 +1340,11 @@
               <div class="phone-slide" id="slide-ai">
                 <img
                   class="real-shot zoomable"
-                  src="screenshots/ai-buddy.png"
+                  src="screenshots/AI_BUDDY_STRATA.jpg"
+                  data-light-src="screenshots/AI_BUDDY_STRATA.jpg"
+                  data-dark-src="screenshots/DARK_AI_BUDDY_STRATA.jpg"
                   alt="STRATA AI Buddy Coach screenshot"
+                  onload="this.parentElement.classList.remove('use-fallback')"
                   onerror="this.parentElement.classList.add('use-fallback')"
                 />
                 <div class="fallback-ui">
@@ -1399,7 +1411,15 @@
         <div class="gallery-grid">
           <article class="shot-card">
             <div class="shot-thumb-wrap">
-              <img class="zoomable" src="screenshots/DASHBOARD_STRATA.jpg" alt="Command Dashboard" onerror="this.parentElement.classList.add('missing')" />
+              <img
+                class="zoomable"
+                src="screenshots/DASHBOARD_STRATA.jpg"
+                data-light-src="screenshots/DASHBOARD_STRATA.jpg"
+                data-dark-src="screenshots/DARK_DASHBOARD_STRATA.jpg"
+                alt="Command Dashboard"
+                onload="this.parentElement.classList.remove('missing')"
+                onerror="this.parentElement.classList.add('missing')"
+              />
               <div class="shot-placeholder">
                 <strong>screenshots/DASHBOARD_STRATA.jpg</strong>
                 <span>Drop your Dashboard screenshot here to display it live.</span>
@@ -1413,7 +1433,15 @@
 
           <article class="shot-card">
             <div class="shot-thumb-wrap">
-              <img class="zoomable" src="screenshots/WORKOUT_LOGGER_STRATA.jpg" alt="Vertical Snap Workout Logger" onerror="this.parentElement.classList.add('missing')" />
+              <img
+                class="zoomable"
+                src="screenshots/WORKOUT_LOGGER_STRATA.jpg"
+                data-light-src="screenshots/WORKOUT_LOGGER_STRATA.jpg"
+                data-dark-src="screenshots/DARK_WORKOUT_LOGGER_STRATA.jpg"
+                alt="Vertical Snap Workout Logger"
+                onload="this.parentElement.classList.remove('missing')"
+                onerror="this.parentElement.classList.add('missing')"
+              />
               <div class="shot-placeholder">
                 <strong>screenshots/WORKOUT_LOGGER_STRATA.jpg</strong>
                 <span>Drop your Workout Logger screenshot here to display it live.</span>
@@ -1427,7 +1455,15 @@
 
           <article class="shot-card">
             <div class="shot-thumb-wrap">
-              <img class="zoomable" src="screenshots/MEALPLAN_STRATA.jpg" alt="Diet and 185-Food Database" onerror="this.parentElement.classList.add('missing')" />
+              <img
+                class="zoomable"
+                src="screenshots/MEALPLAN_STRATA.jpg"
+                data-light-src="screenshots/MEALPLAN_STRATA.jpg"
+                data-dark-src="screenshots/DARK_MEALPLAN_STRATA.jpg"
+                alt="Diet and 185-Food Database"
+                onload="this.parentElement.classList.remove('missing')"
+                onerror="this.parentElement.classList.add('missing')"
+              />
               <div class="shot-placeholder">
                 <strong>screenshots/MEALPLAN_STRATA.jpg</strong>
                 <span>Drop your Meal Plan screenshot here to display it live.</span>
@@ -1441,7 +1477,15 @@
 
           <article class="shot-card">
             <div class="shot-thumb-wrap">
-              <img class="zoomable" src="screenshots/AI_BUDDY_STRATA.jpg" alt="AI Buddy Coach" onerror="this.parentElement.classList.add('missing')" />
+              <img
+                class="zoomable"
+                src="screenshots/AI_BUDDY_STRATA.jpg"
+                data-light-src="screenshots/AI_BUDDY_STRATA.jpg"
+                data-dark-src="screenshots/DARK_AI_BUDDY_STRATA.jpg"
+                alt="AI Buddy Coach"
+                onload="this.parentElement.classList.remove('missing')"
+                onerror="this.parentElement.classList.add('missing')"
+              />
               <div class="shot-placeholder">
                 <strong>screenshots/AI_BUDDY_STRATA.jpg</strong>
                 <span>Drop your AI Buddy screenshot here to display it live.</span>
@@ -1821,22 +1865,55 @@
 
   <script>
     /* ============================================================
-       1. LIGHT / DARK THEME TOGGLE (Exact Color.kt tokens)
+       1. LIGHT / DARK THEME TOGGLE (Exact Color.kt tokens + Screenshots)
        ============================================================ */
     const htmlEl = document.documentElement;
     const themeToggle = document.getElementById('theme-toggle');
     const themeIcon = document.getElementById('theme-icon');
+    const lightbox = document.getElementById('lightbox');
+    const lightboxImg = document.getElementById('lightbox-img');
+    const lightboxClose = document.getElementById('lightbox-close');
+    const themeScreenshots = document.querySelectorAll('img[data-light-src][data-dark-src]');
+    let activeLightboxTrigger = null;
+
+    function syncThemeScreenshots(mode) {
+      const isDark = mode === 'dark';
+      themeScreenshots.forEach((img) => {
+        const nextSrc = isDark ? img.dataset.darkSrc : img.dataset.lightSrc;
+        if (nextSrc && img.getAttribute('src') !== nextSrc) {
+          img.src = nextSrc;
+        }
+        const placeholderTitle = img.parentElement?.querySelector('.shot-placeholder strong');
+        if (placeholderTitle && nextSrc) {
+          placeholderTitle.textContent = nextSrc;
+        }
+      });
+
+      if (lightbox.classList.contains('open') && activeLightboxTrigger) {
+        const nextLightboxSrc = isDark
+          ? activeLightboxTrigger.dataset.darkSrc
+          : activeLightboxTrigger.dataset.lightSrc;
+        if (nextLightboxSrc) lightboxImg.src = nextLightboxSrc;
+      }
+    }
 
     function setTheme(mode) {
       htmlEl.setAttribute('data-theme', mode);
       themeIcon.textContent = mode === 'dark' ? '☀️' : '🌙';
+      syncThemeScreenshots(mode);
       try { localStorage.setItem('strata-theme', mode); } catch {}
     }
 
     try {
       const savedTheme = localStorage.getItem('strata-theme');
-      if (savedTheme === 'dark' || savedTheme === 'light') setTheme(savedTheme);
-    } catch {}
+      if (savedTheme === 'dark' || savedTheme === 'light') {
+        setTheme(savedTheme);
+      } else {
+        syncThemeScreenshots(htmlEl.getAttribute('data-theme') || 'light');
+      }
+    } catch {
+      syncThemeScreenshots(htmlEl.getAttribute('data-theme') || 'light');
+    }
 
     themeToggle.addEventListener('click', () => {
       const next = htmlEl.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
@@ -1869,20 +1946,20 @@
     /* ============================================================
        3. LIGHTBOX ZOOM FOR REAL SCREENSHOTS
        ============================================================ */
-    const lightbox = document.getElementById('lightbox');
-    const lightboxImg = document.getElementById('lightbox-img');
-    const lightboxClose = document.getElementById('lightbox-close');
-
     document.querySelectorAll('.zoomable').forEach((img) => {
       img.addEventListener('click', () => {
         if (!img.complete || img.naturalWidth === 0) return;
+        activeLightboxTrigger = img;
         lightboxImg.src = img.src;
         lightboxImg.alt = img.alt;
         lightbox.classList.add('open');
       });
     });
 
-    function closeLightbox() { lightbox.classList.remove('open'); }
+    function closeLightbox() {
+      lightbox.classList.remove('open');
+      activeLightboxTrigger = null;
+    }
     lightboxClose.addEventListener('click', closeLightbox);
     lightbox.addEventListener('click', (e) => { if (e.target === lightbox) closeLightbox(); });
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeLightbox(); });
