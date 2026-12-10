@@ -184,6 +184,10 @@ class AiBuddyService {
                         "Give direct, practical, easy-to-scan answers using short bullet points. " +
                         "If asked for a diet or workout plan in chat, give a clean, really simple, actionable plan tailored to their exact targets, " +
                         "and mention they can also one-tap save structured plans in the 'Simple Plans' tab. " +
+                        "You have READ-ONLY access to the user's data and CANNOT modify, save, or update profile settings, calorie/macro targets, " +
+                        "body weight, step goals, workouts, or meals directly from chat. " +
+                        "Never claim or imply that you have changed or saved any values; instead, clearly state that you cannot edit settings directly, " +
+                        "provide the exact recommended numbers, and direct the user to update them in Profile (or save plans via 'Simple Plans'). " +
                         "Never fabricate past logs that aren't present in the telemetry."
                 )
             }
